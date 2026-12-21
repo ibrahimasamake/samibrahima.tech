@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
     description: post.description,
     path: `/blog/${post.slug}/`,
     type: "article",
-    image: post.cover ? { url: post.cover, width: 1200, height: 630, alt: post.title } : undefined,
+    // Social networks do not show SVG previews, so those posts use the site image.
+    image: post.cover && !post.cover.endsWith(".svg") ? { url: post.cover, width: 1200, height: 630, alt: post.title } : undefined,
   });
 }
 
@@ -139,7 +140,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           dateModified: post.date,
           url: absoluteUrl(`/blog/${post.slug}/`),
           mainEntityOfPage: absoluteUrl(`/blog/${post.slug}/`),
-          image: absoluteUrl(post.cover ?? "/og.png"),
+          image: absoluteUrl(post.cover && !post.cover.endsWith(".svg") ? post.cover : "/og.png"),
           articleSection: post.category,
           keywords: post.tags.join(", "),
           inLanguage: "en",

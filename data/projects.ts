@@ -199,13 +199,13 @@ export const projects: Project[] = [
       "The owner needed to run the shop alone, with no developer for every new perfume or price change.",
     ],
     solution: [
-      "A mobile-first online shop: browse the full collection, choose a size, pay online or on delivery.",
+      "A mobile-first online shop: browse the full collection, choose a size and pay online.",
       "An owner back office for catalogue, orders, stock and daily sales.",
       "WhatsApp contact for customers who want personal advice.",
     ],
     features: [
       { title: "Catalogue by size", text: "Every perfume in 30, 60 and 100 ml, with brands and oils." },
-      { title: "Online or on delivery", text: "Razorpay for online payment, plus cash on delivery." },
+      { title: "Online payment", text: "Secure checkout with Razorpay, including UPI." },
       { title: "Owner back office", text: "New perfume, new price, new photo, without a developer." },
       { title: "Orders and stock", text: "Orders reach the owner immediately; stock and daily sales are tracked." },
       { title: "Search", text: "Find a perfume by name or brand from any page." },
@@ -213,7 +213,7 @@ export const projects: Project[] = [
     ],
     tech: [
       { group: "Application", items: ["Next.js", "TypeScript", "PostgreSQL"] },
-      { group: "Payments", items: ["Razorpay", "Cash on delivery"] },
+      { group: "Payments", items: ["Razorpay", "UPI"] },
       { group: "Deployment", items: ["Docker"] },
     ],
     contribution: [
