@@ -24,7 +24,7 @@ npm run build && npx serve out   # preview the static site
 
 | What | Where |
 | --- | --- |
-| Name, email, socials, availability badge, nav | `data/profile.ts` |
+| Name, email, WhatsApp number, socials, availability badge | `data/profile.ts` |
 | Services and their pages | `data/services.ts` |
 | Case studies | `data/projects.ts` (images in `public/images/projects/`) |
 | Experience, education, certificates | `data/experience.ts` |
@@ -38,13 +38,40 @@ npm run build && npx serve out   # preview the static site
 | SEO helpers and JSON-LD | `lib/seo.ts` |
 | Old URLs (redirect pages) | `public/sougba.html`, `public/blog/*.html`, `public/work/` … |
 | Design tokens (colours, dark/light) | `app/globals.css` |
+| French text for data (services, case studies, process, timeline…) | `data/fr/` |
+| Buttons, menus and labels in both languages | `lib/i18n.ts` |
+| Page content (one component per page, both languages) | `components/pages/` |
+| Routes: English | `app/(en)/` |
+| Routes: French | `app/(fr)/fr/` |
 
-To add a case study, add an object to `projects` in `data/projects.ts` and put its
-screenshots in `public/images/projects/<slug>/`. The page, card, sitemap entry and
-structured data are generated from it.
+To add a case study, add an object to `projects` in `data/projects.ts`, its French
+text to `data/fr/projects.ts`, and put its screenshots in `public/images/projects/<slug>/`.
+The English and French pages, cards, sitemap entries and structured data are generated from it.
+
+## English and French
+
+Every page except the blog exists twice: `/services/` and `/fr/services/`, with the same
+slugs. The header button (FR / EN) switches to the same page in the other language; on the
+blog it goes to the French home page, because posts are in English only.
+
+- The page layout lives once in `components/pages/<page>.tsx`, with an `en` and an `fr`
+  block of text at the top. `app/(en)/…/page.tsx` and `app/(fr)/fr/…/page.tsx` only pick
+  the language.
+- Each language has its own root layout, so French pages are served with `<html lang="fr">`.
+  The 404 page comes from `app/global-not-found.tsx`.
+- Every page lists its twin with `hreflang` links, and the sitemap does the same.
+- Changing a fact? Change it in both `data/<file>.ts` and `data/fr/<file>.ts`.
+
+## WhatsApp button
+
+Set `whatsapp` in `data/profile.ts` to the number in international format, digits only
+(for example `22370000000`). That turns on the floating WhatsApp button on every page and the
+WhatsApp links on the contact and start-a-project pages, with a ready-made first message in the
+visitor's language. Leave it empty to hide them all.
 
 Pages from the previous static site are kept in `public/` so old links keep working:
-`/rastescan.html`, `/blog/gitops-solo-developer.html`, `/fr/…`, `/cv/…`.
+`/rastescan.html`, `/fr/rastescan.html`, `/blog/gitops-solo-developer.html`, `/cv/…`.
+The old one-page French site was replaced by the French version at `/fr/`.
 `/sougba.html` and the old blog URL redirect to their new pages.
 
 ## Blog

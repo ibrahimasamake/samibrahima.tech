@@ -1,15 +1,18 @@
-import { skillGroups } from "@/data/skills";
+import { getSkillGroups } from "@/data/content";
+import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function TechExpertise() {
+export function TechExpertise({ locale = "en" }: { locale?: Locale }) {
+  const skillGroups = getSkillGroups(locale);
+  const d = t(locale).tech;
   return (
     <div>
       <div className="mb-6 flex flex-wrap gap-5 text-sm text-muted">
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-accent" aria-hidden /> Used in live products
+          <span className="size-2 rounded-full bg-accent" aria-hidden /> {d.live}
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full border border-subtle" aria-hidden /> Used in delivered team or training projects
+          <span className="size-2 rounded-full border border-subtle" aria-hidden /> {d.project}
         </span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -30,7 +33,7 @@ export function TechExpertise() {
                     className={cn("size-1.5 rounded-full", s.level === "production" ? "bg-accent" : "border border-subtle")}
                   />
                   {s.name}
-                  <span className="sr-only">{s.level === "production" ? "(used in live products)" : "(used in projects)"}</span>
+                  <span className="sr-only">{s.level === "production" ? d.liveSr : d.projectSr}</span>
                 </li>
               ))}
             </ul>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import type { Project } from "@/data/projects";
+import { localePath, t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function ProjectCard({
@@ -10,12 +11,15 @@ export function ProjectCard({
   large,
   priority,
   headingLevel = "h3",
+  locale = "en",
 }: {
   project: Project;
   large?: boolean;
   priority?: boolean;
   headingLevel?: "h2" | "h3";
+  locale?: Locale;
 }) {
+  const d = t(locale);
   const H = headingLevel;
   const techs = project.tech.flatMap((t) => t.items).slice(0, 4);
   return (
@@ -39,12 +43,12 @@ export function ProjectCard({
       <div className="flex flex-1 flex-col p-6 sm:p-8">
         <p className="eyebrow">{project.category}</p>
         <H className={cn("mt-3 font-semibold text-fg", large ? "text-2xl sm:text-3xl" : "text-xl")}>
-          <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+          <Link href={localePath(locale, `/projects/${project.slug}/`)} className="after:absolute after:inset-0 focus-visible:outline-none">
             {project.name}
           </Link>
         </H>
         <p className="mt-3 leading-relaxed text-muted">{large ? project.summary : project.tagline}</p>
-        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={d.cards.technologies}>
           {techs.map((t) => (
             <li key={t}>
               <Badge>{t}</Badge>
@@ -52,9 +56,9 @@ export function ProjectCard({
           ))}
         </ul>
         <div className="mt-auto flex items-center justify-between pt-6 text-sm">
-          <span className="text-subtle">{project.context}</span>
+          <span className="text-subtle">{d.context[project.context] ?? project.context}</span>
           <span className="inline-flex items-center gap-1 font-medium text-fg">
-            Read case study
+            {d.cards.readCaseStudy}
             <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
           </span>
         </div>

@@ -18,6 +18,11 @@ export const profile = {
   languages: ["English", "French", "Bambara"],
   since: 2018,
   email: "ibsamk17@gmail.com",
+  /**
+   * WhatsApp number in international format, digits only (e.g. "22370000000"
+   * for +223 70 00 00 00). Leave empty to hide every WhatsApp button.
+   */
+  whatsapp: "",
   portrait: {
     src: "/images/about/ibrahima-samake.jpg",
     alt: "Portrait of Ibrahima Samake in a navy blazer and white shirt",
@@ -41,6 +46,7 @@ export const profile = {
   availability: {
     show: true,
     label: "Taking on new projects",
+    labelFr: "Disponible pour de nouveaux projets",
   },
 } as const;
 
@@ -58,12 +64,3 @@ export const siteConfig = {
   ogImage: "/og.png",
   locale: "en_US",
 } as const;
-
-export const mainNav = [
-  { label: "Services", href: "/services" },
-  { label: "Work", href: "/projects" },
-  { label: "Process", href: "/process" },
-  { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-] as const;

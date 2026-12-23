@@ -1,8 +1,10 @@
 import { Reveal } from "@/components/animations/reveal";
 import { StepIcon } from "@/components/visuals/icons";
-import { processSteps } from "@/data/process";
+import { getProcessSteps } from "@/data/content";
+import { t, type Locale } from "@/lib/i18n";
 
-export function ProcessSteps({ detailed = false }: { detailed?: boolean }) {
+export function ProcessSteps({ detailed = false, locale = "en" }: { detailed?: boolean; locale?: Locale }) {
+  const processSteps = getProcessSteps(locale);
   return (
     <ol className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
       {processSteps.map((s, i) => (
@@ -17,7 +19,7 @@ export function ProcessSteps({ detailed = false }: { detailed?: boolean }) {
             <>
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{s.detail}</p>
               <p className="mt-auto pt-5 text-sm text-subtle">
-                <span className="font-medium text-fg">You get: </span>
+                <span className="font-medium text-fg">{t(locale).youGet}</span>
                 {s.output}
               </p>
             </>

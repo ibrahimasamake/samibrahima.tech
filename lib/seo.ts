@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { profile, siteConfig, socialLinks } from "@/data/profile";
+import { localePath, t, type Locale } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/utils";
 
 type PageMeta = {
@@ -8,25 +9,34 @@ type PageMeta = {
   path: string;
   image?: { url: string; width: number; height: number; alt: string };
   type?: "website" | "article";
+  /** Page language. `path` is always the English path; French pages get "/fr" added. */
+  locale?: Locale;
 };
 
 /** Consistent title, description, canonical, Open Graph and Twitter tags. */
-export function pageMetadata({ title, description, path: rawPath, image, type = "website" }: PageMeta): Metadata {
+export function pageMetadata({ title, description, path: rawPath, image, type = "website", locale = "en" }: PageMeta): Metadata {
   // Static hosting serves every page as /path/, so canonical URLs end with a slash.
-  const path = rawPath.endsWith("/") ? rawPath : `${rawPath}/`;
+  const enPath = rawPath.endsWith("/") ? rawPath : `${rawPath}/`;
+  const path = localePath(locale, enPath);
+  // Every page except the English-only blog exists in both languages.
+  const bilingual = !enPath.startsWith("/blog");
   // Fall back to the generated site-wide preview so every page has a share image.
-  const images = [image ?? { url: "/og.png", width: 1200, height: 630, alt: siteConfig.title }];
+  const images = [image ?? { url: "/og.png", width: 1200, height: 630, alt: title }];
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      ...(bilingual ? { languages: { en: enPath, fr: localePath("fr", enPath), "x-default": enPath } } : {}),
+    },
     openGraph: {
       type,
       url: path,
       title,
       description,
       siteName: profile.brand,
-      locale: siteConfig.locale,
+      locale: t(locale).ogLocale,
+      ...(bilingual ? { alternateLocale: locale === "fr" ? "en_US" : "fr_FR" } : {}),
       images,
     },
     twitter: {

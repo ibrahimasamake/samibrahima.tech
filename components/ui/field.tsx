@@ -23,6 +23,7 @@ export function Field({
   hint,
   error,
   optional,
+  optionalLabel = "(optional)",
   children,
 }: {
   id: string;
@@ -30,13 +31,14 @@ export function Field({
   hint?: string;
   error?: string;
   optional?: boolean;
+  optionalLabel?: string;
   children: ReactNode;
 }) {
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>
         {label}
-        {optional && <span className="ml-1.5 font-normal text-subtle">(optional)</span>}
+        {optional && <span className="ml-1.5 font-normal text-subtle">{optionalLabel}</span>}
       </Label>
       {children}
       {hint && !error && (

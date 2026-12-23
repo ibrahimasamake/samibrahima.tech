@@ -2,10 +2,22 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { categorySlug, formatDate, type PostMeta } from "@/lib/blog";
+import { t, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BlogArt } from "@/components/visuals/blog-art";
 
-export function PostCard({ post, featured, headingLevel = "h3" }: { post: PostMeta; featured?: boolean; headingLevel?: "h2" | "h3" }) {
+export function PostCard({
+  post,
+  featured,
+  headingLevel = "h3",
+  locale = "en",
+}: {
+  post: PostMeta;
+  featured?: boolean;
+  headingLevel?: "h2" | "h3";
+  locale?: Locale;
+}) {
+  const d = t(locale).cards;
   const H = headingLevel;
   return (
     <article
@@ -33,17 +45,17 @@ export function PostCard({ post, featured, headingLevel = "h3" }: { post: PostMe
             {post.category}
           </Link>
           <span className="text-subtle">
-            <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} min read
+            <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} {d.minRead}
           </span>
         </div>
-        <H className={cn("mt-3 font-semibold text-fg", featured ? "text-2xl sm:text-3xl" : "text-lg")}>
+        <H lang={locale === "en" ? undefined : "en"} className={cn("mt-3 font-semibold text-fg", featured ? "text-2xl sm:text-3xl" : "text-lg")}>
           <Link href={`/blog/${post.slug}/`} className="after:absolute after:inset-0 focus-visible:outline-none">
             {post.title}
           </Link>
         </H>
-        <p className="mt-3 flex-1 leading-relaxed text-muted">{post.description}</p>
+        <p lang={locale === "en" ? undefined : "en"} className="mt-3 flex-1 leading-relaxed text-muted">{post.description}</p>
         <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fg">
-          Read the post
+          {d.readPost}
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
         </span>
       </div>

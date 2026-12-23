@@ -1,21 +1,31 @@
 "use client";
 
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Languages, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { mainNav } from "@/data/profile";
+import { localeOf, localePath, mainNavFor, otherLanguagePath, t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
+const strip = (p: string) => (p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p);
+
 function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = strip(pathname);
+  const target = strip(href);
+  return path === target || path.startsWith(`${target}/`);
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const locale = localeOf(pathname);
+  const d = t(locale);
+  const mainNav = mainNavFor(locale);
+  const home = localePath(locale, "/");
+  const other = otherLanguagePath(pathname);
+  const start = localePath(locale, "/start-a-project/");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -80,9 +90,9 @@ export function SiteHeader() {
         )}
       />
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Logo />
+        <Logo locale={locale} />
 
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label={d.menu.main} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {mainNav.map((item) => {
               const active = isActive(pathname, item.href);
@@ -106,12 +116,23 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <ThemeToggle />
+          <a
+            href={other}
+            hrefLang={locale === "fr" ? "en" : "fr"}
+            lang={locale === "fr" ? "en" : "fr"}
+            aria-label={d.language.switchLabel}
+            title={d.language.switchLabel}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 font-mono text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          >
+            <Languages className="size-4" aria-hidden />
+            {d.language.short}
+          </a>
+          <ThemeToggle locale={locale} />
           <Link
-            href="/start-a-project"
+            href={start}
             className={cn(buttonVariants({ size: "sm" }), "ml-2 hidden sm:inline-flex")}
           >
-            Start your project
+            {d.startProject}
           </Link>
           <button
             ref={toggleRef}
@@ -119,7 +140,7 @@ export function SiteHeader() {
             className="inline-flex size-10 items-center justify-center rounded-full text-fg hover:bg-surface-2 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? d.menu.close : d.menu.open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
@@ -133,13 +154,13 @@ export function SiteHeader() {
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu"
+          aria-label={d.menu.label}
           className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-border bg-bg lg:hidden"
         >
-          <nav aria-label="Mobile" className="container-page py-6">
+          <nav aria-label={d.menu.mobile} className="container-page py-6">
             <ul className="grid gap-1">
-              {[{ label: "Home", href: "/" }, ...mainNav].map((item) => {
-                const active = item.href === "/" ? pathname === "/" : isActive(pathname, item.href);
+              {[{ label: d.home, href: home }, ...mainNav].map((item) => {
+                const active = item.href === home ? strip(pathname) === strip(home) : isActive(pathname, item.href);
                 return (
                   <li key={item.href}>
                     <Link
@@ -157,9 +178,17 @@ export function SiteHeader() {
                 );
               })}
             </ul>
-            <Link href="/start-a-project" className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")}>
-              Start your project
+            <Link href={start} className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")}>
+              {d.startProject}
             </Link>
+            <a
+              href={other}
+              hrefLang={locale === "fr" ? "en" : "fr"}
+              lang={locale === "fr" ? "en" : "fr"}
+              className="mt-3 flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm text-muted hover:text-fg"
+            >
+              <Languages className="size-4" aria-hidden /> {d.language.switchTo}
+            </a>
           </nav>
         </div>
       )}

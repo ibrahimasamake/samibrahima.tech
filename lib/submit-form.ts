@@ -1,4 +1,5 @@
 import { profile } from "@/data/profile";
+import { t, type Locale } from "@/lib/i18n";
 import type { FormState } from "@/lib/validation";
 
 /**
@@ -23,6 +24,7 @@ export type Submission = {
   honeypot?: string;
   /** Date.now() when the form was shown. */
   startedAt: number;
+  locale?: Locale;
 };
 
 const ENDPOINT = "https://api.web3forms.com/submit";
@@ -35,7 +37,7 @@ export function formsConfigured() {
 export async function submitForm(s: Submission): Promise<FormState> {
   // Bots: pretend it worked and send nothing.
   if (s.honeypot || Date.now() - s.startedAt < MIN_FILL_MS) {
-    return { status: "success", message: "Thank you. Your message has been received." };
+    return { status: "success", message: t(s.locale ?? "en").mail.bot };
   }
 
   const key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
@@ -71,8 +73,6 @@ function openMailApp(s: Submission, afterFailure = false): FormState {
   window.location.href = href;
   return {
     status: "mailto",
-    message: afterFailure
-      ? `The form service did not answer, so your email app should now open with your message ready. Just press send. Nothing opened? Write to ${profile.email}.`
-      : `Your email app should now open with your message ready. Just press send. Nothing opened? Write to ${profile.email}.`,
+    message: afterFailure ? t(s.locale ?? "en").mail.failed(profile.email) : t(s.locale ?? "en").mail.opened(profile.email),
   };
 }

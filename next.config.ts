@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   // /about/ -> out/about/index.html, which every static host serves correctly.
   trailingSlash: true,
   poweredByHeader: false,
+  // One root layout per language (app/(en) and app/(fr)/fr), so the 404 page comes from app/global-not-found.tsx.
+  experimental: {
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,14 +1,20 @@
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+import { localePath, t, type Locale } from "@/lib/i18n";
 
 export function CtaBand({
-  title = "Got an idea that keeps you up at night?",
-  text = "Tell us about it. You get a clear, friendly answer on scope, timeline and cost, usually within two working days. Worst case, you get free advice.",
+  title,
+  text,
+  locale = "en",
 }: {
   title?: string;
   text?: string;
+  locale?: Locale;
 }) {
+  const d = t(locale);
+  title ??= d.cta.title;
+  text ??= d.cta.text;
   return (
     <section className="container-page py-20 sm:py-28" aria-labelledby="cta-title">
       <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface px-6 py-14 text-center sm:px-12 sm:py-20">
@@ -23,11 +29,11 @@ export function CtaBand({
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted">{text}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/start-a-project" size="lg">
-              Start your project <ArrowRight aria-hidden />
+            <ButtonLink href={localePath(locale, "/start-a-project/")} size="lg">
+              {d.startProject} <ArrowRight aria-hidden />
             </ButtonLink>
             <ButtonLink href={`mailto:${profile.email}`} variant="secondary" size="lg">
-              Email {profile.email}
+              {d.cta.email} {profile.email}
             </ButtonLink>
           </div>
         </div>

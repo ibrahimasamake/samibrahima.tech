@@ -5,10 +5,36 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { describedBy, Field, Input, Textarea } from "@/components/ui/field";
+import { localePath, localizeErrors, t, type Locale } from "@/lib/i18n";
 import { submitForm } from "@/lib/submit-form";
 import { contactSchema, flattenErrors, type FormState } from "@/lib/validation";
 
-export function ContactForm() {
+const copy = {
+  en: {
+    thanks: "Thanks for writing! A reply is on its way to your inbox soon.",
+    sent: "Message sent",
+    fullName: "Full name",
+    email: "Email",
+    subject: "Subject",
+    message: "Message",
+    consentA: "My details are only used to reply to me and are not stored on this website (",
+    send: "Send message",
+  },
+  fr: {
+    thanks: "Merci pour votre message ! Une réponse arrive bientôt dans votre boîte mail.",
+    sent: "Message envoyé",
+    fullName: "Nom complet",
+    email: "E-mail",
+    subject: "Objet",
+    message: "Message",
+    consentA: "Mes informations servent uniquement à me répondre et ne sont pas stockées sur ce site (",
+    send: "Envoyer le message",
+  },
+} as const;
+
+export function ContactForm({ locale = "en" }: { locale?: Locale }) {
+  const c = copy[locale];
+  const d = t(locale);
   const uid = useId();
   const [data, setData] = useState({ fullName: "", email: "", subject: "", message: "", consent: false, website: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,7 +59,7 @@ export function ContactForm() {
     e.preventDefault();
     const parsed = contactSchema.safeParse({ ...data, startedAt: startedAt.current || 1 });
     if (!parsed.success) {
-      setErrors(flattenErrors(parsed.error));
+      setErrors(localizeErrors(locale, flattenErrors(parsed.error)));
       return;
     }
     startTransition(async () => {
@@ -43,14 +69,16 @@ export function ContactForm() {
         email: data.email,
         honeypot: data.website,
         startedAt: startedAt.current,
+        locale,
         rows: [
+          ["Language", locale === "fr" ? "French" : "English"],
           ["Name", data.fullName],
           ["Email", data.email],
           ["Subject", data.subject],
           ["Message", data.message],
         ],
       });
-      setResult(res.status === "success" && !res.message ? { status: "success", message: "Thanks for writing! A reply is on its way to your inbox soon." } : res);
+      setResult(res.status === "success" && !res.message ? { status: "success", message: c.thanks } : res);
     });
   }
 
@@ -59,7 +87,7 @@ export function ContactForm() {
       <div className="rounded-3xl border border-border bg-surface p-8" role="status">
         <CheckCircle2 className="size-9 text-success" aria-hidden />
         <h2 ref={doneRef} tabIndex={-1} className="mt-5 text-2xl font-semibold text-fg outline-none">
-          {result.status === "success" ? "Message sent" : "Almost there"}
+          {result.status === "success" ? c.sent : d.form.almostThere}
         </h2>
         <p className="mt-2 leading-relaxed text-muted">{result.message}</p>
       </div>
@@ -84,11 +112,11 @@ export function ContactForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6 rounded-3xl border border-border bg-surface p-6 sm:p-8">
       <div className="grid gap-6 sm:grid-cols-2">
-        {field("fullName", "Full name", { autoComplete: "name" })}
-        {field("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}
+        {field("fullName", c.fullName, { autoComplete: "name" })}
+        {field("email", c.email, { type: "email", autoComplete: "email", inputMode: "email" })}
       </div>
-      {field("subject", "Subject")}
-      <Field id={`${uid}-message`} label="Message" error={errors.message}>
+      {field("subject", c.subject)}
+      <Field id={`${uid}-message`} label={c.message} error={errors.message}>
         <Textarea
           id={`${uid}-message`}
           name="message"
@@ -102,7 +130,7 @@ export function ContactForm() {
       </Field>
 
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor={`${uid}-website`}>Leave this field empty</label>
+        <label htmlFor={`${uid}-website`}>{d.form.honeypot}</label>
         <input id={`${uid}-website`} name="website" tabIndex={-1} autoComplete="off" value={data.website} onChange={(e) => set("website", e.target.value)} />
       </div>
 
@@ -117,9 +145,9 @@ export function ContactForm() {
             className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
           />
           <span>
-            My details are only used to reply to me and are not stored on this website (
-            <Link href="/privacy" className="text-fg underline underline-offset-4">
-              privacy policy
+            {c.consentA}
+            <Link href={localePath(locale, "/privacy/")} className="text-fg underline underline-offset-4">
+              {d.form.privacyLink}
             </Link>
             ).
           </span>
@@ -140,11 +168,11 @@ export function ContactForm() {
       <Button type="submit" size="lg" disabled={pending} className="sm:justify-self-start">
         {pending ? (
           <>
-            <Loader2 className="animate-spin" aria-hidden /> Sending…
+            <Loader2 className="animate-spin" aria-hidden /> {d.form.sending}
           </>
         ) : (
           <>
-            Send message <Send aria-hidden />
+            {c.send} <Send aria-hidden />
           </>
         )}
       </Button>
